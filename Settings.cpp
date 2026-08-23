@@ -14,6 +14,9 @@ bool Settings::bDrawChests = true;
 bool Settings::bDrawBribes = true;
 bool Settings::bDrawArmours = true;
 bool Settings::bDrawWeapons = true;
+bool Settings::bDrawFoodVendor = true;
+bool Settings::bDrawVendingMachine = true;
+bool Settings::bDrawATM = true;
 bool Settings::bDrawNearest = true;
 
 const CRGBA Settings::COLOR_PACKAGE(255, 0, 220);
@@ -21,17 +24,24 @@ const CRGBA Settings::COLOR_TAG(85, 255, 85);
 const CRGBA Settings::COLOR_STASH(200, 200, 200);
 const CRGBA Settings::COLOR_MONEY(20, 150, 20);
 const CRGBA Settings::COLOR_CHEST(127, 106, 0);
+const CRGBA Settings::COLOR_ATM(182, 255, 0);
 const CRGBA Settings::COLOR_DEFAULT(255, 255, 255);
+const CRGBA Settings::COLOR_RED(255, 0, 0);
+const CRGBA Settings::COLOR_GREEN(0, 255, 0);
+const CRGBA Settings::COLOR_BLUE(0, 0, 255);
 
 CRGBA Settings::RGBA_colorPackage(Settings::COLOR_PACKAGE);
 CRGBA Settings::RGBA_colorTag(Settings::COLOR_TAG);
 CRGBA Settings::RGBA_colorStash(Settings::COLOR_STASH);
 CRGBA Settings::RGBA_colorMoney(Settings::COLOR_MONEY);
 CRGBA Settings::RGBA_colorChest(Settings::COLOR_CHEST);
+CRGBA Settings::RGBA_colorATM(Settings::COLOR_ATM);
 
 CRGBA Settings::RGBA_colorBribe(Settings::COLOR_DEFAULT);
 CRGBA Settings::RGBA_colorArmour(Settings::COLOR_DEFAULT);
 CRGBA Settings::RGBA_colorWeapon(Settings::COLOR_DEFAULT);
+CRGBA Settings::RGBA_colorFoodVendor(Settings::COLOR_RED);
+CRGBA Settings::RGBA_colorVendingMachine(Settings::COLOR_BLUE);
 
 void Settings::ReadConfiguration() {
     CIniReader iniReader("");
@@ -53,6 +63,10 @@ void Settings::ReadConfiguration() {
     bDrawArmours = iniReader.ReadBoolean("EXTRA", "show_armours", false);
     bDrawWeapons = iniReader.ReadBoolean("EXTRA", "show_weapons", false);
 
+    bDrawFoodVendor = iniReader.ReadBoolean("EXTRA", "show_food_vendor", true);
+    bDrawVendingMachine = iniReader.ReadBoolean("EXTRA", "show_vending_machine", true);
+    bDrawATM = iniReader.ReadBoolean("EXTRA", "show_atm", true);
+
     bDrawNearest = iniReader.ReadBoolean("MAIN", "show_nearest", true);
 
     // [COLORS]
@@ -68,6 +82,9 @@ void Settings::ReadConfiguration() {
     RGBA_colorBribe.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_bribe", ""), COLOR_DEFAULT.ToInt()));
     RGBA_colorArmour.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_armour", ""), COLOR_DEFAULT.ToInt()));
     RGBA_colorWeapon.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_weapon", ""), COLOR_DEFAULT.ToInt()));
+    RGBA_colorFoodVendor.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_food_vendor", ""), COLOR_RED.ToInt()));
+    RGBA_colorVendingMachine.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_vending_machine", ""), COLOR_BLUE.ToInt()));
+    RGBA_colorATM.Set(ConvertStringValueToRGBA(iniReader.ReadString("EXTRA", "color_atm", ""), COLOR_ATM.ToInt()));
 }
 
 uint32 Settings::ConvertStringValueToRGBA(const std::string& str, unsigned int defaultValue)

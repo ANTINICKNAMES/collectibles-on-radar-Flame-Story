@@ -24,6 +24,9 @@ public:
 	static bool bDrawBribes;
 	static bool bDrawArmours;
 	static bool bDrawWeapons;
+	static bool bDrawFoodVendor;
+	static bool bDrawVendingMachine;
+	static bool bDrawATM;
 
 	static bool bDrawNearest;
 
@@ -32,7 +35,11 @@ public:
 	static const CRGBA COLOR_STASH;
 	static const CRGBA COLOR_MONEY;
 	static const CRGBA COLOR_CHEST;
+	static const CRGBA COLOR_ATM;
 	static const CRGBA COLOR_DEFAULT;
+	static const CRGBA COLOR_RED;
+	static const CRGBA COLOR_GREEN;
+	static const CRGBA COLOR_BLUE;
 
 	static CRGBA RGBA_colorPackage;
 
@@ -45,6 +52,10 @@ public:
 	static CRGBA RGBA_colorBribe;
 	static CRGBA RGBA_colorArmour;
 	static CRGBA RGBA_colorWeapon;
+
+	static CRGBA RGBA_colorFoodVendor;
+	static CRGBA RGBA_colorVendingMachine;
+	static CRGBA RGBA_colorATM;
 
 public:
 	static void ReadConfiguration();

@@ -94,6 +94,23 @@ constexpr uint32 MI_ARMOUR_MODEL = 1242;
 constexpr uint32 MIN_WEAPON_MODEL = 330;
 constexpr uint32 MAX_WEAPON_MODEL = 372;
 
+// Food vendors
+constexpr uint32 CHILLIDOGCART = 1340;
+constexpr uint32 ICESCART_PROP = 1341;
+constexpr uint32 NOODLECART_PROP = 1342;
+
+// Vending machines
+constexpr uint32 CJ_EXT_SPRUNK = 955;
+constexpr uint32 CJ_EXT_CANDY = 956;
+constexpr uint32 VENDMACH = 1209;
+constexpr uint32 VENDMACHFD = 1302;
+constexpr uint32 CJ_SPRUNK1 = 1775;
+constexpr uint32 CJ_CANDYVENDOR = 1776;
+constexpr uint32 VENDIN3 = 1977;
+
+// ATM
+constexpr uint32 KMB_ATM1 = 2942;
+
 struct Main
 {
 
@@ -128,11 +145,256 @@ struct Main
                 if (bModEnabled && pPlayerPed)
                 {
                     const CVector& pPlayerPos = FindPlayerCentreOfWorld_NoSniperShift(0);
+                    DrawFoodVendors(pPlayerPos);
+                    DrawVendingMachines(pPlayerPos);
+                    DrawATM(pPlayerPos);
                     DrawPickups(pPlayerPos);
                     DrawTags(pPlayerPos);
                     DrawScriptCollectables(pPlayerPos);
                 }
             };
+    }
+
+    static void DrawFoodVendors(const CVector& pPlayerPos)
+    {
+        if (!Settings::bDrawFoodVendor)
+            return;
+
+        static CVector2D radarSpace, screenSpace;
+
+        bool drawDummyObject = true; // draw the nearest Dummy Object outside range
+        float nearestDummyObject = 9999999.f; // nearest Dummy Object distance
+        CDummy* pNearestDummyObject = nullptr; // index of the nearest Dummy Object
+
+        for (CDummy* pObject : CPools::ms_pDummyPool)
+        {
+            uint32 nObjectModel = pObject->m_nModelIndex;
+            if (nObjectModel != CHILLIDOGCART
+                && nObjectModel != ICESCART_PROP
+                && nObjectModel != NOODLECART_PROP
+                || pObject->m_nAreaCode > 0
+                )
+                continue;
+
+            const CVector pPos = pObject->GetPosition();
+            const float distance = DistanceBetweenPoints(CVector2D(pPlayerPos), CVector2D(pPos));
+
+            if (distance < CRadar::m_radarRange || FrontEndMenuManager.m_bDrawRadarOrMap)
+            {
+                CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pPos));
+                CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+                int mode = RADAR_TRACE_LOW;
+                if (pPos.z - pPlayerPos.z <= 2.f)
+                {
+                    if (pPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                    else mode = RADAR_TRACE_NORMAL;
+                }
+
+                drawDummyObject = false;
+
+                CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                    Settings::RGBA_colorFoodVendor.r, Settings::RGBA_colorFoodVendor.g, Settings::RGBA_colorFoodVendor.b, Settings::RGBA_colorFoodVendor.a, mode);
+            }
+            else 
+            {
+                if (Settings::bDrawNearest)
+                {
+                    if (drawDummyObject && distance < nearestDummyObject)
+                    {
+                        nearestDummyObject = distance;
+                        pNearestDummyObject = pObject;
+                    }
+                }
+            }
+        }
+
+        if (!Settings::bDrawNearest || FrontEndMenuManager.m_bDrawRadarOrMap)
+            return;
+
+        if (drawDummyObject && pNearestDummyObject)
+        {
+            if (pNearestDummyObject == nullptr)
+                return;
+
+            const CVector& pDummyPos = pNearestDummyObject->GetPosition();// Util::s_tagList[indexTag].tag->pos;
+
+            CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pDummyPos));
+            CRadar::LimitRadarPoint(radarSpace);
+            CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+            int mode = RADAR_TRACE_LOW;
+            if (pDummyPos.z - pPlayerPos.z <= 2.f)
+            {
+                if (pDummyPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                else mode = RADAR_TRACE_NORMAL;
+            }
+
+            CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                Settings::RGBA_colorFoodVendor.r, Settings::RGBA_colorFoodVendor.g, Settings::RGBA_colorFoodVendor.b, Settings::RGBA_colorFoodVendor.a, mode);
+        }
+    }
+
+    static void DrawVendingMachines(const CVector& pPlayerPos)
+    {
+        if (!Settings::bDrawVendingMachine)
+            return;
+
+        static CVector2D radarSpace, screenSpace;
+
+        bool drawDummyObject = true; // draw the nearest Dummy Object outside range
+        float nearestDummyObject = 9999999.f; // nearest Dummy Object distance
+        CDummy* pNearestDummyObject = nullptr; // index of the nearest Dummy Object
+
+        for (CDummy* pDummy : CPools::ms_pDummyPool)
+        {
+            uint32 nDummyModel = pDummy->m_nModelIndex;
+            if (nDummyModel != CJ_EXT_SPRUNK
+                && nDummyModel != CJ_EXT_CANDY
+                && nDummyModel != VENDMACH
+                && nDummyModel != VENDMACHFD
+                && nDummyModel != CJ_SPRUNK1
+                && nDummyModel != CJ_CANDYVENDOR
+                && nDummyModel != VENDIN3
+                || pDummy->m_nAreaCode > 0
+                )
+                continue;
+
+            const CVector pPos = pDummy->GetPosition();
+            const float distance = DistanceBetweenPoints(CVector2D(pPlayerPos), CVector2D(pPos));
+
+            if (distance < CRadar::m_radarRange || FrontEndMenuManager.m_bDrawRadarOrMap)
+            {
+                CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pPos));
+                CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+                int mode = RADAR_TRACE_LOW;
+                if (pPos.z - pPlayerPos.z <= 2.f)
+                {
+                    if (pPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                    else mode = RADAR_TRACE_NORMAL;
+                }
+
+                drawDummyObject = false;
+
+                CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                    Settings::RGBA_colorVendingMachine.r, Settings::RGBA_colorVendingMachine.g, Settings::RGBA_colorVendingMachine.b, Settings::RGBA_colorVendingMachine.a, mode);
+            }
+            else
+            {
+                if (Settings::bDrawNearest)
+                {
+                    if (drawDummyObject && distance < nearestDummyObject)
+                    {
+                        nearestDummyObject = distance;
+                        pNearestDummyObject = pDummy;
+                    }
+                }
+            }
+        }
+
+        if (!Settings::bDrawNearest || FrontEndMenuManager.m_bDrawRadarOrMap)
+            return;
+
+        if (drawDummyObject && pNearestDummyObject)
+        {
+            if (pNearestDummyObject == nullptr)
+                return;
+
+            const CVector& pDummyPos = pNearestDummyObject->GetPosition();// Util::s_tagList[indexTag].tag->pos;
+
+            CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pDummyPos));
+            CRadar::LimitRadarPoint(radarSpace);
+            CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+            int mode = RADAR_TRACE_LOW;
+            if (pDummyPos.z - pPlayerPos.z <= 2.f)
+            {
+                if (pDummyPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                else mode = RADAR_TRACE_NORMAL;
+            }
+
+            CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                Settings::RGBA_colorVendingMachine.r, Settings::RGBA_colorVendingMachine.g, Settings::RGBA_colorVendingMachine.b, Settings::RGBA_colorVendingMachine.a, mode);
+        }
+    }
+
+    static void DrawATM(const CVector& pPlayerPos)
+    {
+        if (!Settings::bDrawATM)
+            return;
+
+        static CVector2D radarSpace, screenSpace;
+
+        bool drawDummyObject = true; // draw the nearest Dummy Object outside range
+        float nearestDummyObject = 9999999.f; // nearest Dummy Object distance
+        CDummy* pNearestDummyObject = nullptr; // index of the nearest Dummy Object
+
+        for (CDummy* pObject : CPools::ms_pDummyPool)
+        {
+            uint32 nObjectModel = pObject->m_nModelIndex;
+            if (nObjectModel != KMB_ATM1
+                || pObject->m_nAreaCode > 0
+                )
+                continue;
+
+            const CVector pPos = pObject->GetPosition();
+            const float distance = DistanceBetweenPoints(CVector2D(pPlayerPos), CVector2D(pPos));
+
+            if (distance < CRadar::m_radarRange || FrontEndMenuManager.m_bDrawRadarOrMap)
+            {
+                CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pPos));
+                CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+                int mode = RADAR_TRACE_LOW;
+                if (pPos.z - pPlayerPos.z <= 2.f)
+                {
+                    if (pPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                    else mode = RADAR_TRACE_NORMAL;
+                }
+
+                drawDummyObject = false;
+
+                CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                    Settings::RGBA_colorATM.r, Settings::RGBA_colorATM.g, Settings::RGBA_colorATM.b, Settings::RGBA_colorATM.a, mode);
+            }
+            else
+            {
+                if (Settings::bDrawNearest)
+                {
+                    if (drawDummyObject && distance < nearestDummyObject)
+                    {
+                        nearestDummyObject = distance;
+                        pNearestDummyObject = pObject;
+                    }
+                }
+            }
+        }
+
+        if (!Settings::bDrawNearest || FrontEndMenuManager.m_bDrawRadarOrMap)
+            return;
+
+        if (drawDummyObject && pNearestDummyObject)
+        {
+            if (pNearestDummyObject == nullptr)
+                return;
+
+            const CVector& pDummyPos = pNearestDummyObject->GetPosition();// Util::s_tagList[indexTag].tag->pos;
+
+            CRadar::TransformRealWorldPointToRadarSpace(radarSpace, CVector2D(pDummyPos));
+            CRadar::LimitRadarPoint(radarSpace);
+            CRadar::TransformRadarPointToScreenSpace(screenSpace, radarSpace);
+
+            int mode = RADAR_TRACE_LOW;
+            if (pDummyPos.z - pPlayerPos.z <= 2.f)
+            {
+                if (pDummyPos.z - pPlayerPos.z < -4.f) mode = RADAR_TRACE_HIGH;
+                else mode = RADAR_TRACE_NORMAL;
+            }
+
+            CRadar::ShowRadarTraceWithHeight(screenSpace.x, screenSpace.y, 1,
+                Settings::RGBA_colorATM.r, Settings::RGBA_colorATM.g, Settings::RGBA_colorATM.b, Settings::RGBA_colorATM.a, mode);
+        }
     }
 
     static void DrawPickups(const CVector& playaPos)
@@ -334,6 +596,8 @@ struct Main
         
         for (int i = 0; i < GetSizeOfVectorDynamicArray(pStashArray, COLLECTIBLETYPE_MAXCOUNT); i++)
         {
+            if (!Settings::bDrawStashes) break;
+
             if (ScriptSpace[(nStash_SCMvarArrayNum + i) * sizeof(uint32)])
                 continue;
 
@@ -373,6 +637,8 @@ struct Main
 
         for (int i = 0; i < GetSizeOfVectorDynamicArray(pMoneyArray, COLLECTIBLETYPE_MAXCOUNT); i++)
         {
+            if (!Settings::bDrawMoney) break;
+
             if (ScriptSpace[(nMoney_SCMvarArrayNum + i) * sizeof(uint32)])
                 continue;
 
@@ -412,6 +678,8 @@ struct Main
 
         for (int i = 0; i < GetSizeOfVectorDynamicArray(pChestArray, COLLECTIBLETYPE_MAXCOUNT); i++)
         {
+            if (!Settings::bDrawChests) break;
+
             if (ScriptSpace[(nChest_SCMvarArrayNum + i) * sizeof(uint32)])
                 continue;
 
